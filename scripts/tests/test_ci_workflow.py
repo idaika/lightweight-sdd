@@ -9,8 +9,9 @@ import unittest
 from support import ROOT
 
 
-# The only allowed job condition: skip the upstream template repository itself.
-UPSTREAM_ONLY = "github.repository != 'idaik-stuff/lightweight-sdd'"
+# The only allowed job condition: skip the upstream template repository itself,
+# idaika/lightweight-sdd, by its repository ID, which a rename or transfer does not change.
+UPSTREAM_ONLY = "github.repository_id != '1399641751'"
 
 
 class WorkflowTests(unittest.TestCase):

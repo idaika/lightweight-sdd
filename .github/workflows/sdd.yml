@@ -1,8 +1,11 @@
 name: Lightweight SDD
 
 # No path filters: the required gate must be produced for every pull request.
-# The only condition skips the upstream framework repository, which has no real
-# code owners; in every repository where the framework is installed it is always true.
+# The only condition skips the upstream framework repository (idaika/lightweight-sdd,
+# repository ID 1399641751), which has no real code owners. It uses the ID because a
+# rename or transfer does not change it. Repository IDs are unique on github.com, so in
+# every repository where the framework is installed, and in every fork or copy, the ID
+# differs and the condition is always true.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
@@ -21,7 +24,7 @@ defaults:
 jobs:
   policy:
     name: sdd-policy
-    if: ${{ github.repository != 'idaik-stuff/lightweight-sdd' }}
+    if: ${{ github.repository_id != '1399641751' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -127,7 +130,7 @@ jobs:
   gate:
     name: sdd-gate
     needs: [policy, verify]
-    if: ${{ always() && github.repository != 'idaik-stuff/lightweight-sdd' }}
+    if: ${{ always() && github.repository_id != '1399641751' }}
     permissions: {}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
