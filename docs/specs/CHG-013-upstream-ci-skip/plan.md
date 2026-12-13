@@ -83,7 +83,7 @@ Verified version: `bd67ea1` (conditions, tests, and records); the later commit c
 
 | AC / check | Result | Evidence summary / reference |
 | --- | --- | --- |
-| AC-01 | Pending | Observed on this change's PR. |
+| AC-01 | Passed | PR #18, head `888c4e1`, workflow run 49132659925 (`pull_request`): check runs `sdd-policy`, `sdd-verify`, and `sdd-gate` all completed as `skipped`; PR #16 on the old condition shows `sdd-policy` and `sdd-gate` as `failure`. |
 | AC-02 | Passed | Workflow contract tests: 17 OK, 2 skipped (bash shell tests do not run on Windows). The diff changes only the identifier in each of the three conditions. |
 | AC-03 | Passed | `git grep -n idaik-stuff -- ':!docs/specs/CHG-0*'`: no match. |
 | `check-docs` | Passed | 78 Markdown files, 315 local links, 8 change records. |
@@ -93,6 +93,6 @@ Verified version: `bd67ea1` (conditions, tests, and records); the later commit c
 
 Independent review: automated reviewer (`sdd-independent-review`, Claude sub-agent), fresh context without the implementation conversation, read-only tools (Read, Grep, Glob); it ran no code, and the diff, the repository ID, the CI history, and every result it cites are requester-supplied. Target `bd67ea1`, full diff from `8c46ac1`. Result: no blocking findings; N1 to N6 above. Not a human review or approval.
 
-Outstanding items / exceptions: AC-01 until this PR's checks run; broad verification passes on this change only together with CHG-012 (or with symlink privilege), so the L3 verification gate depends on CHG-012 landing or an exception the owner authorizes; no Linux run of the suite, because upstream CI skips verification by design; N6 owner confirmation; the owner's human review.
+Outstanding items / exceptions: broad verification passes on this change only together with CHG-012 (or with symlink privilege), so the L3 verification gate depends on CHG-012 landing or an exception the owner authorizes; no Linux run of the suite, because upstream CI skips verification by design; N6 owner confirmation; the owner's human review.
 
 Delivery: not deployed. Upstream PRs pick up the condition once this PR merges; adopters on their next upgrade.
