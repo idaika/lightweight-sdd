@@ -276,7 +276,10 @@ class VerificationTests(Fixture):
         self.assertNotIn("stdout", json.dumps(report))
 
     def test_results_symlink_blocks_before_execution(self):
-        (self.root / ".sdd/results").symlink_to(self.root / "docs", target_is_directory=True)
+        try:
+            (self.root / ".sdd/results").symlink_to(self.root / "docs", target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"Symlinks unavailable: {exc}")
         self.write("docs/README.md", "# Docs")
         report = self.quiet_run()
         self.assertEqual(report["status"], "error")
