@@ -35,10 +35,13 @@ runs for that PR. Cancellation, a skipped prerequisite, neutral results, and
 failed checks do not count as successful inputs to the final gate.
 
 The workflow has one job condition: `sdd-policy` and `sdd-gate` are skipped
-only in the upstream framework repository (`idaik-stuff/lightweight-sdd`), which
-has no real code owners and therefore could never pass the ownership check. In a
-repository where the framework is installed the condition is always true, so the gate
-still runs on every PR, including when its prerequisites fail or are skipped. You
+only in the upstream framework repository (`idaika/lightweight-sdd`), which
+has no real code owners and therefore could never pass the ownership check. The
+condition compares the repository ID (`github.repository_id`), not the name, because a
+rename or transfer does not change the ID. In a repository where the framework is
+installed, or in a fork or copy of upstream, the ID differs and the condition is
+always true, so the gate still runs on every PR, including when its prerequisites
+fail or are skipped. You
 may delete the condition after adopting; do not add any other condition.
 
 Only `sdd-gate` should be the required status context. `sdd-policy` and
@@ -370,7 +373,7 @@ The absence of merge blocking is a platform limitation, not a successful
 enforcement result. When enforcement becomes available, complete steps 5 and 6
 and update the recorded state from what you observe. If you also deploy
 automatically, the same plan limits affect deployment; see the
-[continuous deployment recipe](https://github.com/idaik-stuff/lightweight-sdd/blob/main/docs/manual/recipes/continuous-deployment.md#a-private-repository-on-github-free-what-is-missing-and-why-it-matters).
+[continuous deployment recipe](https://github.com/idaika/lightweight-sdd/blob/main/docs/manual/recipes/continuous-deployment.md#a-private-repository-on-github-free-what-is-missing-and-why-it-matters).
 
 ## Registering product checks
 
