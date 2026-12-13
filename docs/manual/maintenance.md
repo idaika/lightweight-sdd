@@ -92,12 +92,16 @@ when CI is active, by the CODEOWNERS block; changes go through the L3 route.
 | CI routing | `.sdd/ci.json` | Run the automation tests; observe a real PR. |
 | Permanent agent rules | `AGENTS.md` | Keep it short; rerun compatibility trial C01. |
 
-Regenerate and check the adapters with:
+The adapter generator and the installer exist only in the framework repository; the
+installer does not ship them. Run them from the repository root:
 
-```bash
-python3 .agents/tools/sync_adapters.py
-python3 .agents/tools/sync_adapters.py --check
-```
+| Operation | Command | Scope |
+| --- | --- | --- |
+| Check generated adapters | `python3 .agents/tools/sync_adapters.py --check` | Detect missing or stale generated entrypoints; no writes. |
+| Regenerate adapters | `python3 .agents/tools/sync_adapters.py` | Create or update the 20 owned discovery, metadata, reviewer, and bridge files. |
+| Inspect adapter inventory | `python3 .agents/tools/sync_adapters.py --inventory` | Read-only JSON file consistency; never live-client certification. |
+| Test adapter generator | `python3 -m unittest discover -s .agents/tools -p 'test_*.py' -v` | Isolated maintenance tests. |
+| Install or upgrade the framework in a product | `python3 scripts/install --target DIR --clients CLIENTS [--dry-run]` | Run from this checkout; the target must be on a clean change branch. See [adoption](02-adoption.md). |
 
 Never edit generated adapter files directly. The generator refuses to overwrite files
 it does not own and never deletes anything; remove obsolete files explicitly.

@@ -94,9 +94,18 @@ filled in as the documents are written.
 
 Complete the [brief](../product/brief.md) and the [MVP scope](../product/mvp.md) first,
 then only the cross-cutting requirements you already need in the [PRD](../product/prd.md).
-The README's **First product session** prompt is a good start with an agent: it keeps
-the agent in drafting mode, separates facts from hypotheses, and stops it from filling
-the PRD or architecture with guesses.
+This first prompt is a good start with an agent: it keeps the agent in drafting mode,
+separates facts from hypotheses, and stops it from filling the PRD or architecture with
+guesses.
+
+```text
+Read AGENTS.md and docs/product/brief.md.
+We are defining the product, not implementing it or choosing the stack.
+I will provide my vision. Separate facts, hypotheses, and pending decisions.
+First, ask about gaps that prevent us from defining the problem, user, and value.
+Update only docs/product/brief.md and keep it in draft until I validate it.
+Do not fill the PRD, MVP, or architecture with assumptions.
+```
 
 Keep [architecture](../architecture/overview.md) as it is ("no system exists yet")
 until something is implemented. Product documents need enough depth to start the first

@@ -32,7 +32,7 @@ Claude Code uses `.claude/skills/`. Each supported client has a native reviewer
 configuration. The [compatibility guide](../docs/development/agent-compatibility.md)
 explains overlapping discovery, effective restrictions, and unqualified surfaces.
 
-In the framework repository, regenerate/check with the root README's maintenance commands. The generator validates all input and target
+In the framework repository, regenerate/check with the adapter commands in `docs/manual/maintenance.md`. The generator validates all input and target
 paths before writing, rejects symlinks and unowned files, and refuses reserved-name
 collisions. It never deletes files, grants global permissions,
 installs clients, edits user settings, or claims live behavior. Individual replacement

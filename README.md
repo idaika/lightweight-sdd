@@ -2,21 +2,25 @@
 
 Framework version: `2.0.0` | License: [MIT](LICENSE)
 
-AI coding agents make changes of very different risk, and they make them all equally
-fast: a typo fix and a change to authentication can land on the same afternoon. Teams
-usually answer with either no process, so risky changes ship unreviewed, or one heavy
-process for everything, which slows down small fixes until people skip it.
+AI coding agents make a typo fix and a change to authentication equally fast. Teams
+usually answer with no process, so risky changes ship unreviewed, or with one heavy
+process for everything, which people skip for small fixes.
 
-Lightweight SDD (spec-driven development) scales the process to the risk. Each change
-is first classified into one of four levels: **L0** mechanical (no functional effect),
-**L1** quick (a fix or small capability with one to three clear acceptance criteria;
-the default), **L2** feature (a new flow, unclear requirements, or work across several
-areas), and **L3** critical (security, permissions, public contracts, migrations, data
-loss, or delivery controls). Only L2 and L3 need a written spec and plan; every level
-is checked with real commands; L3 also needs an independent review. Risk rules based on
-file paths stop a risky change from being classified too low. The framework ships agent
-workflows for Claude Code, Codex, Cursor, and Copilot VS Code, deterministic local
-checks, and an optional GitHub Actions gate, `sdd-gate`.
+Lightweight SDD (spec-driven development) scales the process to the risk of each change.
+
+## How it works
+
+Every change is first classified into one of four levels:
+
+| Level | When | What it requires |
+| --- | --- | --- |
+| **L0** Mechanical | No functional effect | Implement, focused check |
+| **L1** Quick (default) | A fix or small capability with one to three clear acceptance criteria | Implement, focused check |
+| **L2** Feature | A new flow, unclear requirements, or work across several areas | Spec and plan, standard check |
+| **L3** Critical | Security, permissions, public contracts, migrations, data loss, or delivery controls | Spec and plan, broad check, independent review |
+
+Every level is checked with real commands. Risk rules based on file paths stop a risky
+change from being classified too low.
 
 ```mermaid
 flowchart LR
@@ -43,141 +47,73 @@ For example:
 
 The exact rules are in [AGENTS.md](AGENTS.md).
 
-Products adopt it with the installer below rather than by copying this repository: this
-repository also holds the adapter generator, the manual, and its own change history,
-which products do not need.
+## What you get
 
-New to the framework? Start with the [manual](docs/manual/README.md): concepts,
-adoption, working a change, verification and CI, agents, practices, and a complete
-worked example.
+- Five agent workflows (investigate, spec, plan, implement, verify) for Claude Code,
+  Codex, Cursor, and Copilot VS Code, all generated from one shared source.
+- Deterministic local checks: documentation, change level, and registered product checks.
+- Risk rules by file path, for the framework and for your product.
+- An optional GitHub Actions gate, `sdd-gate`, that applies the same rules to every pull request.
 
 ## Quick start
 
-Install the framework into your product repository with the installer; it ships only
-what a product needs, for the agent clients you choose. Requirements: Git and Python 3.10+.
+Requirements: Git and Python 3.10+. Products adopt the framework with the installer,
+not by copying this repository, which also holds the manual, the adapter generator, and
+its own change history.
 
-1. Prepare the product repository.
-   - **New repository:** create it without a README (for example with only GitHub's
-     `.gitignore` or license), or with a README that already has a `## Commands`
-     section. That initial commit is the only one on the default branch.
-   - **Existing repository:** nothing to prepare; the installer stops and lists any file
-     it would have to overwrite, and you resolve each collision by hand.
-2. Clone it, create a change branch (for example `chg-000-install-sdd`), and keep the
-   worktree clean.
-3. From a checkout of this repository, preview and then run the installer:
-   `python3 scripts/install --target PATH --clients claude --dry-run`, then without
-   `--dry-run`. Clients: `claude`, `codex`, `cursor`, `copilot-vscode` (comma-separated).
-   On Windows, run the `git add --chmod=+x` command the installer prints.
-4. In the product, check the framework: `python3 scripts/verify standard --target framework`.
-   Commit, push, and open the install as a pull request. Its CI gate cannot pass, because
-   the base has no framework yet; merge it under the
-   [bootstrap exception](docs/development/ci-enforcement.md#3-establish-the-initial-trusted-version).
+1. In your product repository, create a change branch (for example
+   `chg-000-install-sdd`) with a clean worktree.
+2. From a checkout of this repository, preview and then run the installer:
 
-Then continue with the [adoption guide](docs/manual/02-adoption.md): enable the
-`pre-push` hook and the GitHub merge settings
-([after the install](docs/manual/02-adoption.md#2-run-the-installer)), define the
-product before the stack, register its real checks, and, optionally,
-[activate the CI gate](docs/manual/02-adoption.md#8-activate-the-ci-gate-optional).
+   ```bash
+   python3 scripts/install --target PATH --clients claude --dry-run
+   python3 scripts/install --target PATH --clients claude
+   ```
 
-To upgrade later, run the installer again from a newer framework checkout on a change
-branch; it replaces only framework-owned files and keeps the recorded clients. Review
-that pull request as L3.
+   Clients: `claude`, `codex`, `cursor`, `copilot-vscode` (comma-separated).
+3. In the product, check the framework: `python3 scripts/verify standard --target framework`.
+4. Open the install as a pull request and merge it under the
+   [bootstrap exception](docs/development/ci-enforcement.md#3-establish-the-initial-trusted-version):
+   its CI gate cannot pass yet, because the base has no framework.
 
-[AGENTS.md](AGENTS.md) contains permanent rules. [The methodology](docs/development/methodology.md)
-defines gates; [the documentation index](docs/README.md) identifies each canonical source.
+New repository, file collisions, Windows, the `pre-push` hook, GitHub settings, and
+upgrades: see the [adoption guide](docs/manual/02-adoption.md).
+
+## Daily use
+
+Call the workflows from your agent: `/sdd-<phase>` in Claude Code, Cursor, and Copilot
+VS Code; `$sdd-<phase>` in Codex.
+
+| Workflow | Use it to |
+| --- | --- |
+| `/sdd-investigate` | Find the cause of a bug or uncertainty before fixing it. |
+| `/sdd-spec` | Write what to build and its acceptance criteria (L2/L3). |
+| `/sdd-plan` | Turn a spec into a plan with a verification strategy (L2/L3). |
+| `/sdd-implement` | Implement an authorized change. Always invoked explicitly. |
+| `/sdd-verify` | Check the change against its criteria and record the evidence. |
+
+## Where to go next
+
+| If you want to | Read |
+| --- | --- |
+| Understand the concepts and see a full example | [Manual](docs/manual/README.md) |
+| Adopt the framework in a product | [Adoption guide](docs/manual/02-adoption.md) |
+| Set up agents and the independent review | [Agents](docs/manual/05-agents.md), [compatibility](docs/development/agent-compatibility.md) |
+| Activate the CI gate | [CI enforcement](docs/development/ci-enforcement.md#activation-sequence) |
+| Know the exact gates and exceptions | [Methodology](docs/development/methodology.md) |
+| Maintain this framework | [Maintenance](docs/manual/maintenance.md) |
+
+The [documentation index](docs/README.md) identifies each canonical source.
 
 ## Commands
 
-Framework commands are listed in [docs/development/commands.md](docs/development/commands.md):
-documentation checks, framework and product verification, the change-level check, the
-CI ownership check, the automation tests, and the pre-push hook.
-
+Framework commands are listed in [docs/development/commands.md](docs/development/commands.md).
 Product commands belong in this section of a product's own README, next to the checks
 registered in `.sdd/verification.json`. This framework repository has no product, so it
 registers none.
 
-### Framework maintenance commands
-
-These exist only in this repository; the installer does not ship them.
-
-| Operation | Command | Scope |
-| --- | --- | --- |
-| Check generated adapters | `python3 .agents/tools/sync_adapters.py --check` | Detect missing or stale generated entrypoints; no writes. |
-| Regenerate adapters | `python3 .agents/tools/sync_adapters.py` | Create or update the 20 owned discovery, metadata, reviewer, and bridge files. |
-| Inspect adapter inventory | `python3 .agents/tools/sync_adapters.py --inventory` | Read-only JSON file consistency; never live-client certification. |
-| Test adapter generator | `python3 -m unittest discover -s .agents/tools -p 'test_*.py' -v` | Isolated maintenance tests. |
-| Install or upgrade the framework in a product | `python3 scripts/install --target DIR --clients CLIENTS [--dry-run]` | Run from this checkout; the target must be on a clean change branch. See [adoption](docs/manual/02-adoption.md). |
-
-## Use with agents
-
-`AGENTS.md` is the shared policy and `CLAUDE.md` is a one-line import. Five canonical
-workflow bundles live in `.agents/workflows/`; templates live in `docs/templates/`.
-
-Generated `.agents/skills/sdd-*/` entrypoints serve Codex, Cursor, and Copilot VS Code.
-The `.claude/skills/sdd-*/` entrypoints provide Claude's command interface. There are
-five procedures, not ten independently maintained workflows. Some clients also scan
-Claude's directory: both aliases resolve to the same source and manual policy. Resolve
-user/global collisions and verify the repository entrypoint in the actual client before use.
-
-Use `/sdd-investigate`, `/sdd-spec`, `/sdd-plan`, `/sdd-implement`, `/sdd-verify` in
-Claude Code, Cursor, or Copilot VS Code local agent mode. Use the same names with `$`
-in Codex CLI/IDE. Select `sdd-implement` explicitly and authorize its actual scope.
-The [workflow guide](docs/development/workflows.md) shows worked invocations; the
-[compatibility guide](docs/development/agent-compatibility.md) specifies discovery,
-reviewer controls, supported surfaces, and the required live smoke tests.
-
-Each client gets an adapter to the same independent-review contract. A read-only
-sandbox is not a tool allowlist; Cursor/Codex reviews additionally require confirmation
-that write-capable external tools are unavailable, or the gate stays blocked.
-
-## First product session
-
-```text
-Read AGENTS.md and docs/product/brief.md.
-We are defining the product, not implementing it or choosing the stack.
-I will provide my vision. Separate facts, hypotheses, and pending decisions.
-First, ask about gaps that prevent us from defining the problem, user, and value.
-Update only docs/product/brief.md and keep it in draft until I validate it.
-Do not fill the PRD, MVP, or architecture with assumptions.
-```
-
-## CI activation
-
-The [workflow](.github/workflows/sdd.yml) reads classification and check registration
-from a separate checkout of the PR base, verifies the exact test merge, and produces
-one final `sdd-gate`. The [PR template](.github/pull_request_template.md) needs a level
-and change ID; unknown changed paths require product checks rather than a
-framework-only exemption.
-
-Copy `.github/CODEOWNERS.example` to `.github/CODEOWNERS`, assign real owners, and
-configure the supplied disabled ruleset template in GitHub. Run a controlled PR and
-the negative activation scenarios before calling enforcement active. The
-[activation guide](docs/development/ci-enforcement.md#activation-sequence) covers
-the ordered steps, the bootstrap boundary, and what to do when your GitHub plan
-cannot enforce rules.
-
-The workflow itself must be protected by independent ownership or a separately
-administered organization-required workflow. Local code cannot protect itself against
-privileged administrators or forged same-name workflows.
-
-For local CI reproduction, use two separate Git checkouts at the event base and test merge:
-
-```bash
-python3 -I /path/to/trusted/scripts/check-ci \
-  --candidate-root /path/to/candidate \
-  --event /path/to/pull-request-event.json \
-  --expected-sha FULL_TEST_MERGE_SHA \
-  --report /path/to/ci-policy-result.json
-```
-
-The expected SHA must be the full event test-merge SHA. This command inspects candidate
-data; it never falls back to executing the candidate's CI policy.
-`scripts/verify --policy-root /path/to/trusted` uses an external registry only when
-invoked through that trusted checkout's runner.
-
 ## What is intentionally left out
 
-No application stack, product check, deployment, user secret, or external connector
-is included. Remote CI/ruleset enforcement is not activated by the installer. There is
-no automatic all-phases command, mandatory third feature artifact, or extra approval
-system.
+No application stack, product check, deployment, user secret, or external connector is
+included. The installer does not activate remote CI or ruleset enforcement. There is no
+automatic all-phases command, mandatory third feature artifact, or extra approval system.

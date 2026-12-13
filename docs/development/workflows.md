@@ -33,7 +33,7 @@ Keep existing organization instructions and permissions. Review filename collisi
 especially pre-existing `.claude/skills/sdd-*` or reviewer definitions. Do not overwrite
 an unrelated adapter merely because it has the same name.
 
-Run the adapter check from the root README's maintenance commands (framework repository only). Start a fresh client session at the repository
+Run the adapter check listed in `docs/manual/maintenance.md` (framework repository only). Start a fresh client session at the repository
 root after installation, inspect its command menu and agent list, and confirm that
 project instructions and the custom reviewer are available. Local policy or client
 version may affect discovery; until this check is done, discovery is unverified.
