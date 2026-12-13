@@ -28,7 +28,7 @@ Does not include: any other job, step, permission, trigger, or condition; the lo
 ## Expected behavior
 
 - In the upstream repository, `sdd-policy`, `sdd-verify`, and `sdd-gate` are skipped on every pull request, and `sdd-direct-push` is skipped on every push.
-- In any other repository, including adopters, forks, and copies of upstream, the conditions evaluate to true (the direct-push job still requires the default branch), so the gate runs on every PR as today.
+- In any other repository on github.com, including adopters, forks, and copies of upstream, the conditions evaluate to true (repository IDs are unique there; a GitHub Enterprise Server instance has its own ID space) (the direct-push job still requires the default branch), so the gate runs on every PR as today.
 - The workflows keep exactly the same number of conditions; only the upstream identifier changes. Upstream is recognized by its repository ID, `github.repository_id != '1399641751'`, which a rename or transfer does not change; the workflow comments and the execution model name the repository.
 
 ## Acceptance criteria

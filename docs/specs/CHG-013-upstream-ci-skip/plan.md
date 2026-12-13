@@ -55,10 +55,10 @@ Rejected:
 | AC / risk | Test, check, or manual procedure | Command / location / environment | Expected result |
 | --- | --- | --- | --- |
 | AC-01 | Checks on this change's PR | GitHub Actions, upstream repository | `sdd-policy`, `sdd-verify`, `sdd-gate` skipped. |
-| AC-02 | Workflow contract tests and diff inspection | `python -m unittest discover -s scripts/tests -p 'test_*.py' -v` | Pass; only the identifier changed in each condition. |
+| AC-02 | Workflow contract tests and diff inspection; the full suite runs inside framework verification | `python -m unittest discover -s scripts/tests -p 'test_*workflow*.py'` | Pass; only the identifier changed in each condition. |
 | AC-03 | Search for the old name outside change records | `git grep -n idaik-stuff -- ':!docs/specs/CHG-0*'` | No match (this record names it to describe the move). |
 | Level and records | Documentation and change-level checks | `python scripts/check-docs`; `python scripts/check-change-level --base main --level L3 --change CHG-013-upstream-ci-skip` | Pass. |
-| Framework verification | Standard framework verification | `python scripts/verify standard --target framework` | Pass. |
+| Framework verification | Broad framework verification (for the framework target it equals standard) | `python scripts/verify broad --target framework` | Pass. |
 | L3 review | Independent review in a fresh session | `sdd-independent-review` agent with `.agents/review/independent-review.md` | Findings recorded and resolved. |
 
 ## Affected documentation
@@ -68,22 +68,31 @@ Rejected:
 ## Deviations and decisions during execution
 
 - 2026-12-13: the owner chose the repository ID (option A) over the new name or a repository variable.
+- Independent review round 1 (2026-12-13), no blocking findings; resolutions:
+  - N1 (broad scope not evidenced): broad framework verification ran on `bd67ea1`, and on `bd67ea1` with the CHG-012 commit applied; results below. A passing run on this change alone needs CHG-012 or symlink privilege.
+  - N2 (evidence command and target): the AC-02 row names the command that ran, and the evidence is pinned to `bd67ea1`.
+  - N3 (ID uniqueness holds only on github.com): the workflow comment, the execution model, and the spec say so; the execution model tells GitHub Enterprise Server adopters to check their ID or delete the condition. No condition change.
+  - N4 (no executed evidence that the gate still runs outside upstream): not done; the condition is true for any other ID, and a missing property evaluates to true as well. Optional check: open a PR in a fork and see `sdd-policy` start.
+  - N5 (direct-push test only checks containment): pre-existing and out of scope; proposed as a separate change.
+  - N6 (shipped files name the upstream repository, against the maintenance rule on real infrastructure): the old name was already shipped; left for the owner to confirm.
+  - Comment and documentation wording changed after the review; conditions and tests did not, so no re-review was required.
 
 ## Completion evidence
 
-Verified version or diff: working tree of `chg-013-upstream-ci-skip` on base `8c46ac1`, before the independent review. Relevant environment: Windows 11, Python 3.13, Git Bash; the symlink privilege is not available.
+Verified version: `bd67ea1` (conditions, tests, and records); the later commit changes only comments, documentation, and this record, and `check-docs` and `check-change-level` were rerun on it. Relevant environment: Windows 11, Python 3.13, Git Bash, no symlink privilege.
 
 | AC / check | Result | Evidence summary / reference |
 | --- | --- | --- |
 | AC-01 | Pending | Observed on this change's PR. |
-| AC-02 | Passed | Workflow contract tests: `python -m unittest discover -s scripts/tests -p 'test_*workflow*.py'`, 17 tests OK (2 skipped: the bash gate and direct-push shell tests do not run on Windows). The diff changes only the identifier in each of the three conditions. |
+| AC-02 | Passed | Workflow contract tests: 17 OK, 2 skipped (bash shell tests do not run on Windows). The diff changes only the identifier in each of the three conditions. |
 | AC-03 | Passed | `git grep -n idaik-stuff -- ':!docs/specs/CHG-0*'`: no match. |
 | `check-docs` | Passed | 78 Markdown files, 315 local links, 8 change records. |
 | `check-change-level --base main --level L3 --change CHG-013-upstream-ci-skip` | Passed | Declared L3, detected floor L3 (`delivery-policy`, `ci-governance`), 8 changed paths. |
-| Standard framework verification | Failed (unrelated) | `python scripts/verify standard --target framework`: docs, adapters, adapter tests passed; automation tests 286 run, 12 skipped, 2 errors: `test_docs.test_symlink_link_outside_fails` and `test_verify.test_results_symlink_blocks_before_execution`, both `WinError 1314` (no symlink privilege). This change touches neither test nor the code they exercise; the failure is environmental, and CHG-012 makes them skip. |
+| Broad framework verification on `bd67ea1` | Failed (environment) | docs, adapters, adapter tests passed; automation tests 286 run, 12 skipped, 2 errors: `test_docs.test_symlink_link_outside_fails` and `test_verify.test_results_symlink_blocks_before_execution`, both `WinError 1314` (no symlink privilege). This change touches neither test nor the code they exercise. |
+| Broad framework verification on `bd67ea1` + CHG-012 (`4185904`, scratch worktree) | Passed | 286 run, 14 skipped, 0 errors; all checks passed. |
 
-Independent review: pending.
+Independent review: automated reviewer (`sdd-independent-review`, Claude sub-agent), fresh context without the implementation conversation, read-only tools (Read, Grep, Glob); it ran no code, and the diff, the repository ID, the CI history, and every result it cites are requester-supplied. Target `bd67ea1`, full diff from `8c46ac1`. Result: no blocking findings; N1 to N6 above. Not a human review or approval.
 
-Outstanding items / exceptions: AC-01 until the PR runs; the two Windows symlink errors above (fixed by CHG-012, not here); no Linux run of the suite, because upstream CI skips verification by design.
+Outstanding items / exceptions: AC-01 until this PR's checks run; broad verification passes on this change only together with CHG-012 (or with symlink privilege), so the L3 verification gate depends on CHG-012 landing or an exception the owner authorizes; no Linux run of the suite, because upstream CI skips verification by design; N6 owner confirmation; the owner's human review.
 
 Delivery: not deployed. Upstream PRs pick up the condition once this PR merges; adopters on their next upgrade.
