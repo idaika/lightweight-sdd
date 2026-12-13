@@ -298,3 +298,19 @@ results come only from actual execution.
 ## Trusted policy execution in CI
 
 Normal local invocations retain the behavior above. The CI adapter adds `scripts/check-ci`, `scripts/check-ci-setup`, and optional `scripts/verify --policy-root PATH` when running the verifier from that trusted checkout. The external policy supplies risk rules and the check registry; the candidate remains the execution root. The evidence report includes the policy snapshot. Archive inventory and default Markdown discovery also include `.github/`. See [CI enforcement](ci-enforcement.md) for the complete contract and bootstrap restrictions.
+
+To reproduce the CI policy check locally, use two separate Git checkouts: one trusted
+checkout at the event base and one candidate checkout at the test merge.
+
+```bash
+python3 -I /path/to/trusted/scripts/check-ci \
+  --candidate-root /path/to/candidate \
+  --event /path/to/pull-request-event.json \
+  --expected-sha FULL_TEST_MERGE_SHA \
+  --report /path/to/ci-policy-result.json
+```
+
+The expected SHA must be the full event test-merge SHA. This command inspects candidate
+data; it never falls back to executing the candidate's CI policy.
+`scripts/verify --policy-root /path/to/trusted` uses an external registry only when
+invoked through that trusted checkout's runner.
