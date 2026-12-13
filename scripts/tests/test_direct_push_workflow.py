@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from support import ROOT
 
-UPSTREAM_ONLY = "github.repository != 'idaik-stuff/lightweight-sdd'"
+# Skip only the upstream repository, idaika/lightweight-sdd, by its rename-proof ID.
+UPSTREAM_ONLY = "github.repository_id != '1399641751'"
 
 
 class DirectPushWorkflowTests(unittest.TestCase):
