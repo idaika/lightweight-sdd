@@ -43,7 +43,10 @@ class DocumentationTests(Fixture):
         self.assertIn("escapes repository", check_docs(self.root)["errors"][0])
 
     def test_symlink_link_outside_fails(self):
-        (self.root / "link").symlink_to(self.root.parent, target_is_directory=True)
+        try:
+            (self.root / "link").symlink_to(self.root.parent, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"Symlinks unavailable: {exc}")
         self.write("README.md", "[Escape](link/README.md)\n")
         self.assertIn("escapes repository", check_docs(self.root)["errors"][0])
 
